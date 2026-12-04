@@ -1,0 +1,107 @@
+{
+  "name": "agent-dingdingding",
+  "displayName": "Agent DingDingDing",
+  "description": "Plays a sound when Claude Code finishes or is waiting for you — works with the VS Code native Claude Code panel on Windows, macOS and Linux. Zero config, zero dependencies, custom sounds.",
+  "version": "0.1.0",
+  "publisher": "blanchex",
+  "license": "MIT",
+  "author": "blanchexxxxx",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/blanchexxxxx/agent-dingdingding"
+  },
+  "bugs": "https://github.com/blanchexxxxx/agent-dingdingding/issues",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": ["AI", "Other"],
+  "keywords": ["claude", "claude code", "notification", "sound", "chime", "agent", "ai"],
+  "main": "./src/extension.js",
+  "extensionKind": ["ui"],
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      { "command": "agentDingDingDing.pickDoneSound", "title": "Choose \"done\" sound…", "category": "Agent DingDingDing" },
+      { "command": "agentDingDingDing.pickWaitingSound", "title": "Choose \"waiting for you\" sound…", "category": "Agent DingDingDing" },
+      { "command": "agentDingDingDing.previewDone", "title": "Preview \"done\" sound", "category": "Agent DingDingDing" },
+      { "command": "agentDingDingDing.previewWaiting", "title": "Preview \"waiting for you\" sound", "category": "Agent DingDingDing" },
+      { "command": "agentDingDingDing.resetSounds", "title": "Restore default sounds", "category": "Agent DingDingDing" },
+      { "command": "agentDingDingDing.toggle", "title": "Mute / unmute", "category": "Agent DingDingDing" }
+    ],
+    "configuration": {
+      "title": "Agent DingDingDing",
+      "properties": {
+        "agentDingDingDing.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Play sounds."
+        },
+        "agentDingDingDing.volume": {
+          "type": "number",
+          "default": 70,
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Volume, 0–100."
+        },
+        "agentDingDingDing.doneSound": {
+          "type": "string",
+          "default": "",
+          "description": "Audio file played when Claude finishes a turn. Empty = built-in chime. Easiest to set with the \"Choose done sound\" command."
+        },
+        "agentDingDingDing.waitingSound": {
+          "type": "string",
+          "default": "",
+          "description": "Audio file played when Claude seems to be waiting for you (permission prompt, question). Empty = built-in ding-ding-ding."
+        },
+        "agentDingDingDing.waitingAlert": {
+          "type": "boolean",
+          "default": true,
+          "description": "Also ring when Claude seems to be waiting for you mid-turn."
+        },
+        "agentDingDingDing.waitingDelaySeconds": {
+          "type": "number",
+          "default": 8,
+          "minimum": 1,
+          "description": "A tool call with no result after this many seconds is treated as \"waiting for your approval\". Raise it if long-running commands ring falsely."
+        },
+        "agentDingDingDing.waitingIgnoreTools": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["Agent", "Task", "TaskOutput", "Monitor", "Read", "Glob", "Grep", "TodoWrite", "ToolSearch", "Skill"],
+          "description": "Tools that never ask for permission (or legitimately run long); they never trigger the waiting sound."
+        },
+        "agentDingDingDing.waitingSkipModes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["bypassPermissions", "dontAsk", "auto"],
+          "description": "Permission modes in which Claude Code does not show approval prompts, so slow tools are never mistaken for waiting. Questions (AskUserQuestion / plan approval) still ring."
+        },
+        "agentDingDingDing.scope": {
+          "type": "string",
+          "enum": ["all", "thisWindow"],
+          "enumDescriptions": [
+            "Ring for every interactive Claude Code session on this computer (each event rings once even with several VS Code windows open).",
+            "Only ring for sessions started in a folder open in this window."
+          ],
+          "default": "all",
+          "description": "Which sessions to ring for."
+        },
+        "agentDingDingDing.onlyWhenUnfocused": {
+          "type": "boolean",
+          "default": false,
+          "description": "Stay quiet while this VS Code window has focus."
+        },
+        "agentDingDingDing.includeHeadless": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also ring for headless / SDK runs (claude -p, scripts, CI). Off by default so background jobs don't spam you."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test",
+    "sounds": "node scripts/gen-sounds.js",
+    "package": "npx --yes @vscode/vsce package --no-dependencies"
+  }
+}
