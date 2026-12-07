@@ -1,0 +1,23 @@
+{
+  "displayName": "Agent 叮叮叮",
+  "description": "Claude Code 做完或在等你时响一声提示音 —— 支持 VS Code 原生 Claude Code 面板，Windows / macOS / Linux 通用。零配置、零依赖，可自定义铃声。",
+  "cmd.pickDone": "选择「完成」提示音…",
+  "cmd.pickWaiting": "选择「等你操作」提示音…",
+  "cmd.previewDone": "试听「完成」提示音",
+  "cmd.previewWaiting": "试听「等你操作」提示音",
+  "cmd.reset": "恢复默认提示音",
+  "cmd.toggle": "静音 / 取消静音",
+  "cfg.enabled": "播放提示音。",
+  "cfg.volume": "音量，0–100。",
+  "cfg.doneSound": "Claude 完成一轮回复时播放的音频文件。留空 = 内置提示音。用「选择「完成」提示音」命令设置最方便。",
+  "cfg.waitingSound": "Claude 似乎在等你（权限确认、提问）时播放的音频文件。留空 = 内置「叮叮叮」。",
+  "cfg.waitingAlert": "回复过程中 Claude 似乎在等你时也响铃。",
+  "cfg.waitingDelay": "工具调用超过这么多秒仍无结果，就视为「在等你批准」。长时间运行的命令误响时调大它。",
+  "cfg.ignoreTools": "从不请求权限（或本来就会跑很久）的工具，它们不会触发「等你操作」提示音。",
+  "cfg.skipModes": "Claude Code 不会弹出权限确认的权限模式；在这些模式下，慢的工具不会被误判为在等你。提问（AskUserQuestion / 计划审批）仍会响。",
+  "cfg.scope": "为哪些会话响铃。",
+  "cfg.scope.all": "这台电脑上所有交互式 Claude Code 会话都响（开多个 VS Code 窗口时，每个事件也只响一次）。",
+  "cfg.scope.thisWindow": "只为在本窗口打开的文件夹里启动的会话响铃。",
+  "cfg.onlyUnfocused": "本 VS Code 窗口处于前台时不响。",
+  "cfg.headless": "无界面 / SDK 运行（claude -p、脚本、CI）也响铃。默认关闭，免得后台任务吵到你。"
+}

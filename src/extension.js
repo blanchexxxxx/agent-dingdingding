@@ -33,7 +33,7 @@ function soundFor(kind) {
 
 async function ring(kind) {
   const ok = await play(soundFor(kind), cfg().get('volume', 70));
-  if (!ok) vscode.window.setStatusBarMessage('Agent DingDingDing: no audio player found', 5000);
+  if (!ok) vscode.window.setStatusBarMessage(vscode.l10n.t('Agent DingDingDing: no audio player found'), 5000);
   return ok;
 }
 
@@ -97,14 +97,14 @@ function trackerConfig() {
 async function pickSound(kind) {
   const picked = await vscode.window.showOpenDialog({
     canSelectMany: false,
-    openLabel: 'Use this sound',
-    filters: { Audio: AUDIO_EXT },
+    openLabel: vscode.l10n.t('Use this sound'),
+    filters: { [vscode.l10n.t('Audio')]: AUDIO_EXT },
   });
   if (!picked || !picked[0]) return;
   const src = picked[0].fsPath;
   const size = fs.statSync(src).size;
   if (size > MAX_SOUND_BYTES) {
-    vscode.window.showWarningMessage('That file is over 5 MB. Pick a short clip (a few seconds).');
+    vscode.window.showWarningMessage(vscode.l10n.t('That file is over 5 MB. Pick a short clip (a few seconds).'));
     return;
   }
   // Copy into extension storage so moving/deleting the original does not break it.
@@ -114,20 +114,20 @@ async function pickSound(kind) {
   const dest = path.join(dir, `${kind}${path.extname(src).toLowerCase()}`);
   fs.copyFileSync(src, dest);
   await cfg().update(kind === 'done' ? 'doneSound' : 'waitingSound', dest, vscode.ConfigurationTarget.Global);
-  vscode.window.setStatusBarMessage(`Agent DingDingDing: ${kind} sound set`, 4000);
+  vscode.window.setStatusBarMessage(kind === 'done' ? vscode.l10n.t('Agent DingDingDing: "done" sound set') : vscode.l10n.t('Agent DingDingDing: "waiting for you" sound set'), 4000);
   ring(kind);
 }
 
 async function resetSounds() {
   await cfg().update('doneSound', undefined, vscode.ConfigurationTarget.Global);
   await cfg().update('waitingSound', undefined, vscode.ConfigurationTarget.Global);
-  vscode.window.setStatusBarMessage('Agent DingDingDing: default sounds restored', 4000);
+  vscode.window.setStatusBarMessage(vscode.l10n.t('Agent DingDingDing: default sounds restored'), 4000);
 }
 
 async function toggle() {
   const next = !cfg().get('enabled', true);
   await cfg().update('enabled', next, vscode.ConfigurationTarget.Global);
-  vscode.window.setStatusBarMessage(`Agent DingDingDing: ${next ? 'on' : 'muted'}`, 4000);
+  vscode.window.setStatusBarMessage(next ? vscode.l10n.t('Agent DingDingDing: on') : vscode.l10n.t('Agent DingDingDing: muted'), 4000);
 }
 
 function activate(context) {
