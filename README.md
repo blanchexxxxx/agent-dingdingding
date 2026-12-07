@@ -1,8 +1,10 @@
 # Agent DingDingDing
 
+**English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
+
 A VS Code extension that rings when Claude Code finishes a turn ("done") or seems to be waiting for you ("waiting": permission prompt, `AskUserQuestion`, plan approval).
 
-Works with the native Claude Code panel in VS Code and with the CLI in a terminal, on Windows, macOS and Linux. Zero config, zero runtime dependencies. It does **not** modify `~/.claude/settings.json`.
+Works with the native Claude Code panel in VS Code and with the CLI in a terminal, on Windows, macOS and Linux. Zero config, zero runtime dependencies. It does **not** modify `~/.claude/settings.json`. The UI is available in English, 简体中文 and 日本語 (follows your VS Code display language).
 
 ## Why it exists
 
@@ -35,11 +37,11 @@ This extension doesn't use hooks. It watches the session transcripts instead.
 
 ## Install
 
-- VS Code Marketplace / Open VSX: search "Agent DingDingDing" (coming soon).
+- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=blanchex.agent-dingdingding): search "Agent DingDingDing" in the Extensions view, or run `code --install-extension blanchex.agent-dingdingding`.
 - From a `.vsix`:
 
 ```
-code --install-extension agent-dingdingding-0.1.0.vsix
+code --install-extension agent-dingdingding-<version>.vsix
 ```
 
 Requires VS Code 1.90 or newer. The extension runs on the UI side (`extensionKind: ui`), so it plays sound on the machine you are sitting at.
@@ -93,13 +95,3 @@ npm run package    # build the .vsix
 ## License
 
 MIT. Not affiliated with Anthropic. "Claude" is a trademark of Anthropic.
-
-## 中文说明
-
-Claude Code 在 VS Code 面板里不触发 `Notification` / `PermissionRequest` hook,也没有内置提示音。这个扩展通过监听 `~/.claude/projects` 下的会话记录,在 Claude 回合结束("done")或似乎在等你确认("waiting")时播放提示音。支持 VS Code 原生面板、终端 CLI,Windows / macOS / Linux,零配置、零依赖,不修改 `~/.claude/settings.json`。
-
-安装:从 `.vsix` 安装,`code --install-extension agent-dingdingding-0.1.0.vsix`(应用市场版本即将上线)。
-
-自定义提示音:打开命令面板(Ctrl+Shift+P),运行 "Agent DingDingDing: Choose "done" sound…" 或 "Choose "waiting for you" sound…",选一个 5 MB 以内的音频文件即可(Windows 支持 wav/mp3/wma,macOS 支持 wav/mp3/m4a/aiff)。用 "Restore default sounds" 可恢复默认。
-
-注意:"waiting" 是基于超时的推测,长时间运行的命令可能误响,可调大 `waitingDelaySeconds` 或把该工具加入 `waitingIgnoreTools`。

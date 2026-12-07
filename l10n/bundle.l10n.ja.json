@@ -1,0 +1,11 @@
+{
+  "Agent DingDingDing: no audio player found": "Agent ディンディンディン：使用できる音声プレーヤーが見つかりません",
+  "Use this sound": "この音を使う",
+  "Audio": "音声",
+  "That file is over 5 MB. Pick a short clip (a few seconds).": "ファイルが 5 MB を超えています。数秒程度の短い音声を選んでください。",
+  "Agent DingDingDing: \"done\" sound set": "Agent ディンディンディン：「完了」の通知音を設定しました",
+  "Agent DingDingDing: \"waiting for you\" sound set": "Agent ディンディンディン：「操作待ち」の通知音を設定しました",
+  "Agent DingDingDing: default sounds restored": "Agent ディンディンディン：デフォルトの通知音に戻しました",
+  "Agent DingDingDing: on": "Agent ディンディンディン：オン",
+  "Agent DingDingDing: muted": "Agent ディンディンディン：ミュート中"
+}
