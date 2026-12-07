@@ -1,3 +1,5 @@
+<img src="media/icon.png" width="96" alt="">
+
 # Agent DingDingDing
 
 [English](README.md) | [简体中文](README.zh-CN.md) | **日本語**
