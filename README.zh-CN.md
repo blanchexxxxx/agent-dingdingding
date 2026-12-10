@@ -1,10 +1,10 @@
 <img src="media/icon.png" width="96" alt="">
 
-# Agent DingDingDing
+# Agent DingDingDong
 
 [English](README.md) | **简体中文** | [日本語](README.ja.md)
 
-Agent DingDingDing（界面显示名：Agent 叮叮叮）是一个 VS Code 扩展：当 Claude Code 完成一轮回复（“完成”），或似乎在等你操作（“等你操作”：权限确认、`AskUserQuestion`、计划审批）时，会响一声提示音。
+Agent DingDingDong（界面显示名：Agent 叮叮咚）是一个 VS Code 扩展：当 Claude Code 完成一轮回复（“完成”），或似乎在等你操作（“等你操作”：权限确认、`AskUserQuestion`、计划审批）时，会响一声提示音。
 
 支持 VS Code 中原生的 Claude Code 面板，也支持终端里的 CLI，可在 Windows、macOS 和 Linux 上使用。零配置，零运行时依赖。它**不会**修改 `~/.claude/settings.json`。界面提供 English、简体中文和日本語三种语言（跟随 VS Code 的显示语言）。
 
@@ -39,11 +39,11 @@ Claude Code 也没有内置提示音（功能请求：[#48654](https://github.co
 
 ## 安装
 
-- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=blanchexxxxxx.agent-dingdingding)：在扩展视图中搜索 “Agent DingDingDing”，或运行 `code --install-extension blanchexxxxxx.agent-dingdingding`。
+- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=blanchexxxxxx.agent-dingdingdong)：在扩展视图中搜索 “Agent DingDingDong”，或运行 `code --install-extension blanchexxxxxx.agent-dingdingdong`。
 - 从 `.vsix` 安装：
 
 ```
-code --install-extension agent-dingdingding-<version>.vsix
+code --install-extension agent-dingdingdong-<version>.vsix
 ```
 
 需要 VS Code 1.90 或更高版本。扩展运行在 UI 端（`extensionKind: ui`），因此声音会在你当前所坐的这台机器上播放。
@@ -52,11 +52,11 @@ code --install-extension agent-dingdingding-<version>.vsix
 
 命令面板：
 
-- `Agent 叮叮叮: 选择「完成」提示音…`
-- `Agent 叮叮叮: 选择「等你操作」提示音…`
-- `Agent 叮叮叮: 试听「完成」提示音` / `Agent 叮叮叮: 试听「等你操作」提示音`
-- `Agent 叮叮叮: 恢复默认提示音`
-- `Agent 叮叮叮: 静音 / 取消静音`
+- `Agent 叮叮咚: 选择「完成」提示音…`
+- `Agent 叮叮咚: 选择「等你操作」提示音…`
+- `Agent 叮叮咚: 试听「完成」提示音` / `Agent 叮叮咚: 试听「等你操作」提示音`
+- `Agent 叮叮咚: 恢复默认提示音`
+- `Agent 叮叮咚: 静音 / 取消静音`
 
 所选文件会被复制到扩展自己的存储目录中，因此移动或删除原文件不会影响使用。超过 5 MB 的文件会被拒绝，请使用较短的音频片段。
 
@@ -74,17 +74,17 @@ code --install-extension agent-dingdingding-<version>.vsix
 
 | 设置项 | 默认值 | 说明 |
 | --- | --- | --- |
-| `agentDingDingDing.enabled` | `true` | 播放提示音。 |
-| `agentDingDingDing.volume` | `70` | 音量，0–100。 |
-| `agentDingDingDing.doneSound` | `""` | Claude 完成一轮回复时播放的音频文件。留空 = 内置提示音。用“选择「完成」提示音”命令设置最方便。 |
-| `agentDingDingDing.waitingSound` | `""` | Claude 似乎在等你（权限确认、提问）时播放的音频文件。留空 = 内置“叮叮叮”。 |
-| `agentDingDingDing.waitingAlert` | `true` | 回复过程中 Claude 似乎在等你时也响铃。 |
-| `agentDingDingDing.waitingDelaySeconds` | `8` | 工具调用超过这么多秒仍无结果，就视为“在等你批准”（最小为 1）。长时间运行的命令误响时调大它。 |
-| `agentDingDingDing.waitingIgnoreTools` | `Agent, Task, TaskOutput, Monitor, Read, Glob, Grep, TodoWrite, ToolSearch, Skill` | 从不请求权限（或本来就会跑很久）的工具，它们不会触发“等你操作”提示音。 |
-| `agentDingDingDing.waitingSkipModes` | `bypassPermissions, dontAsk, auto` | Claude Code 不会弹出权限确认的权限模式；在这些模式下，慢的工具不会被误判为在等你。提问（AskUserQuestion / 计划审批）仍会响。 |
-| `agentDingDingDing.scope` | `all` | 为哪些会话响铃。`all`：这台电脑上所有交互式 Claude Code 会话都响（开多个 VS Code 窗口时，每个事件也只响一次）。`thisWindow`：只为在本窗口打开的文件夹里启动的会话响铃。 |
-| `agentDingDingDing.onlyWhenUnfocused` | `false` | 本 VS Code 窗口处于前台时不响。 |
-| `agentDingDingDing.includeHeadless` | `false` | 无界面 / SDK 运行（`claude -p`、脚本、CI）也响铃。默认关闭，免得后台任务吵到你。 |
+| `agentDingDingDong.enabled` | `true` | 播放提示音。 |
+| `agentDingDingDong.volume` | `70` | 音量，0–100。 |
+| `agentDingDingDong.doneSound` | `""` | Claude 完成一轮回复时播放的音频文件。留空 = 内置提示音。用“选择「完成」提示音”命令设置最方便。 |
+| `agentDingDingDong.waitingSound` | `""` | Claude 似乎在等你（权限确认、提问）时播放的音频文件。留空 = 内置“叮叮叮”。 |
+| `agentDingDingDong.waitingAlert` | `true` | 回复过程中 Claude 似乎在等你时也响铃。 |
+| `agentDingDingDong.waitingDelaySeconds` | `8` | 工具调用超过这么多秒仍无结果，就视为“在等你批准”（最小为 1）。长时间运行的命令误响时调大它。 |
+| `agentDingDingDong.waitingIgnoreTools` | `Agent, Task, TaskOutput, Monitor, Read, Glob, Grep, TodoWrite, ToolSearch, Skill` | 从不请求权限（或本来就会跑很久）的工具，它们不会触发“等你操作”提示音。 |
+| `agentDingDingDong.waitingSkipModes` | `bypassPermissions, dontAsk, auto` | Claude Code 不会弹出权限确认的权限模式；在这些模式下，慢的工具不会被误判为在等你。提问（AskUserQuestion / 计划审批）仍会响。 |
+| `agentDingDingDong.scope` | `all` | 为哪些会话响铃。`all`：这台电脑上所有交互式 Claude Code 会话都响（开多个 VS Code 窗口时，每个事件也只响一次）。`thisWindow`：只为在本窗口打开的文件夹里启动的会话响铃。 |
+| `agentDingDingDong.onlyWhenUnfocused` | `false` | 本 VS Code 窗口处于前台时不响。 |
+| `agentDingDingDong.includeHeadless` | `false` | 无界面 / SDK 运行（`claude -p`、脚本、CI）也响铃。默认关闭，免得后台任务吵到你。 |
 
 ## 开发
 

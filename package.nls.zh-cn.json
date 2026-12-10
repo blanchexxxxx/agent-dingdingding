@@ -1,5 +1,5 @@
 {
-  "displayName": "Agent 叮叮叮",
+  "displayName": "Agent 叮叮咚",
   "description": "Claude Code 做完或在等你时响一声提示音 —— 支持 VS Code 原生 Claude Code 面板，Windows / macOS / Linux 通用。零配置、零依赖，可自定义铃声。",
   "cmd.pickDone": "选择「完成」提示音…",
   "cmd.pickWaiting": "选择「等你操作」提示音…",

@@ -1,5 +1,5 @@
 {
-  "displayName": "Agent DingDingDing",
+  "displayName": "Agent DingDingDong",
   "description": "Plays a sound when Claude Code finishes or is waiting for you — works with the VS Code native Claude Code panel on Windows, macOS and Linux. Zero config, zero dependencies, custom sounds.",
   "cmd.pickDone": "Choose \"done\" sound…",
   "cmd.pickWaiting": "Choose \"waiting for you\" sound…",
