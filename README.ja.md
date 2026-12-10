@@ -39,7 +39,7 @@ VS Code 拡張機能では、`Notification` フックと `PermissionRequest` フ
 
 ## インストール
 
-- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=blanchexxxxx.agent-dingdingding)：拡張機能ビューで「Agent DingDingDing」を検索するか、`code --install-extension blanchexxxxx.agent-dingdingding` を実行します。
+- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=blanchexxxxxx.agent-dingdingding)：拡張機能ビューで「Agent DingDingDing」を検索するか、`code --install-extension blanchexxxxxx.agent-dingdingding` を実行します。
 - `.vsix` からインストールする場合：
 
 ```
