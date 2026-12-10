@@ -39,7 +39,7 @@ Claude Code 也没有内置提示音（功能请求：[#48654](https://github.co
 
 ## 安装
 
-- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=blanchex.agent-dingdingding)：在扩展视图中搜索 “Agent DingDingDing”，或运行 `code --install-extension blanchex.agent-dingdingding`。
+- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=blanchexxxxx.agent-dingdingding)：在扩展视图中搜索 “Agent DingDingDing”，或运行 `code --install-extension blanchexxxxx.agent-dingdingding`。
 - 从 `.vsix` 安装：
 
 ```
