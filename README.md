@@ -39,7 +39,7 @@ This extension doesn't use hooks. It watches the session transcripts instead.
 
 ## Install
 
-- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=blanchex.agent-dingdingding): search "Agent DingDingDing" in the Extensions view, or run `code --install-extension blanchex.agent-dingdingding`.
+- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=blanchexxxxx.agent-dingdingding): search "Agent DingDingDing" in the Extensions view, or run `code --install-extension blanchexxxxx.agent-dingdingding`.
 - From a `.vsix`:
 
 ```
