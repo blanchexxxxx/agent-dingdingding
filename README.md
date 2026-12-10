@@ -1,6 +1,6 @@
 <img src="media/icon.png" width="96" alt="">
 
-# Agent DingDingDing
+# Agent DingDingDong
 
 **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
@@ -39,11 +39,11 @@ This extension doesn't use hooks. It watches the session transcripts instead.
 
 ## Install
 
-- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=blanchexxxxxx.agent-dingdingding): search "Agent DingDingDing" in the Extensions view, or run `code --install-extension blanchexxxxxx.agent-dingdingding`.
+- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=blanchexxxxxx.agent-dingdingdong): search "Agent DingDingDong" in the Extensions view, or run `code --install-extension blanchexxxxxx.agent-dingdingdong`.
 - From a `.vsix`:
 
 ```
-code --install-extension agent-dingdingding-<version>.vsix
+code --install-extension agent-dingdingdong-<version>.vsix
 ```
 
 Requires VS Code 1.90 or newer. The extension runs on the UI side (`extensionKind: ui`), so it plays sound on the machine you are sitting at.
@@ -52,11 +52,11 @@ Requires VS Code 1.90 or newer. The extension runs on the UI side (`extensionKin
 
 Command Palette:
 
-- `Agent DingDingDing: Choose "done" sound…`
-- `Agent DingDingDing: Choose "waiting for you" sound…`
-- `Agent DingDingDing: Preview "done" sound` / `Preview "waiting for you" sound`
-- `Agent DingDingDing: Restore default sounds`
-- `Agent DingDingDing: Mute / unmute`
+- `Agent DingDingDong: Choose "done" sound…`
+- `Agent DingDingDong: Choose "waiting for you" sound…`
+- `Agent DingDingDong: Preview "done" sound` / `Preview "waiting for you" sound`
+- `Agent DingDingDong: Restore default sounds`
+- `Agent DingDingDong: Mute / unmute`
 
 The chosen file is copied into the extension's storage, so moving or deleting the original does not break it. Files over 5 MB are rejected; use a short clip.
 
@@ -74,17 +74,17 @@ Playback is capped at 10 seconds.
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| `agentDingDingDing.enabled` | `true` | Play sounds. |
-| `agentDingDingDing.volume` | `70` | Volume, 0-100. |
-| `agentDingDingDing.doneSound` | `""` | Audio file for "done". Empty = built-in chime. |
-| `agentDingDingDing.waitingSound` | `""` | Audio file for "waiting". Empty = built-in ding-ding-ding. |
-| `agentDingDingDing.waitingAlert` | `true` | Also ring when Claude seems to be waiting mid-turn. |
-| `agentDingDingDing.waitingDelaySeconds` | `8` | A tool call with no result after this many seconds counts as waiting for approval (min 1). |
-| `agentDingDingDing.waitingIgnoreTools` | `Agent, Task, TaskOutput, Monitor, Read, Glob, Grep, TodoWrite, ToolSearch, Skill` | Tools that never trigger the waiting sound. |
-| `agentDingDingDing.waitingSkipModes` | `bypassPermissions, dontAsk, auto` | Permission modes in which slow tools are never treated as waiting. Questions still ring. |
-| `agentDingDingDing.scope` | `all` | `all`: every interactive session on this computer. `thisWindow`: only sessions started in a folder open in this window. |
-| `agentDingDingDing.onlyWhenUnfocused` | `false` | Stay quiet while this VS Code window has focus. |
-| `agentDingDingDing.includeHeadless` | `false` | Also ring for headless / SDK runs (`claude -p`, scripts, CI). |
+| `agentDingDingDong.enabled` | `true` | Play sounds. |
+| `agentDingDingDong.volume` | `70` | Volume, 0-100. |
+| `agentDingDingDong.doneSound` | `""` | Audio file for "done". Empty = built-in chime. |
+| `agentDingDingDong.waitingSound` | `""` | Audio file for "waiting". Empty = built-in ding-ding-ding. |
+| `agentDingDingDong.waitingAlert` | `true` | Also ring when Claude seems to be waiting mid-turn. |
+| `agentDingDingDong.waitingDelaySeconds` | `8` | A tool call with no result after this many seconds counts as waiting for approval (min 1). |
+| `agentDingDingDong.waitingIgnoreTools` | `Agent, Task, TaskOutput, Monitor, Read, Glob, Grep, TodoWrite, ToolSearch, Skill` | Tools that never trigger the waiting sound. |
+| `agentDingDingDong.waitingSkipModes` | `bypassPermissions, dontAsk, auto` | Permission modes in which slow tools are never treated as waiting. Questions still ring. |
+| `agentDingDingDong.scope` | `all` | `all`: every interactive session on this computer. `thisWindow`: only sessions started in a folder open in this window. |
+| `agentDingDingDong.onlyWhenUnfocused` | `false` | Stay quiet while this VS Code window has focus. |
+| `agentDingDingDong.includeHeadless` | `false` | Also ring for headless / SDK runs (`claude -p`, scripts, CI). |
 
 ## Development
 

@@ -1,11 +1,11 @@
 {
-  "Agent DingDingDing: no audio player found": "Agent 叮叮叮：找不到可用的音频播放器",
+  "Agent DingDingDong: no audio player found": "Agent 叮叮咚：找不到可用的音频播放器",
   "Use this sound": "使用这个声音",
   "Audio": "音频",
   "That file is over 5 MB. Pick a short clip (a few seconds).": "文件超过 5 MB，请选几秒钟的短音频。",
-  "Agent DingDingDing: \"done\" sound set": "Agent 叮叮叮：已设置「完成」提示音",
-  "Agent DingDingDing: \"waiting for you\" sound set": "Agent 叮叮叮：已设置「等你操作」提示音",
-  "Agent DingDingDing: default sounds restored": "Agent 叮叮叮：已恢复默认提示音",
-  "Agent DingDingDing: on": "Agent 叮叮叮：已开启",
-  "Agent DingDingDing: muted": "Agent 叮叮叮：已静音"
+  "Agent DingDingDong: \"done\" sound set": "Agent 叮叮咚：已设置「完成」提示音",
+  "Agent DingDingDong: \"waiting for you\" sound set": "Agent 叮叮咚：已设置「等你操作」提示音",
+  "Agent DingDingDong: default sounds restored": "Agent 叮叮咚：已恢复默认提示音",
+  "Agent DingDingDong: on": "Agent 叮叮咚：已开启",
+  "Agent DingDingDong: muted": "Agent 叮叮咚：已静音"
 }

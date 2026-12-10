@@ -1,5 +1,5 @@
 {
-  "displayName": "Agent ディンディンディン",
+  "displayName": "Agent ディンディンドン",
   "description": "Claude Code の応答完了時や、あなたの操作待ちのときに通知音を鳴らします。VS Code 標準の Claude Code パネル対応、Windows / macOS / Linux 対応。設定不要・依存ゼロ・好きな音に変更可能。",
   "cmd.pickDone": "「完了」の通知音を選ぶ…",
   "cmd.pickWaiting": "「操作待ち」の通知音を選ぶ…",

@@ -1,5 +1,5 @@
 {
-  "name": "agent-dingdingding",
+  "name": "agent-dingdingdong",
   "displayName": "%displayName%",
   "description": "%description%",
   "version": "0.1.1",
@@ -13,9 +13,9 @@
   "author": "blanchexxxxx",
   "repository": {
     "type": "git",
-    "url": "https://github.com/blanchexxxxx/agent-dingdingding"
+    "url": "https://github.com/blanchexxxxx/agent-dingdingdong"
   },
-  "bugs": "https://github.com/blanchexxxxx/agent-dingdingding/issues",
+  "bugs": "https://github.com/blanchexxxxx/agent-dingdingdong/issues",
   "engines": {
     "vscode": "^1.90.0"
   },
@@ -45,32 +45,32 @@
   "contributes": {
     "commands": [
       {
-        "command": "agentDingDingDing.pickDoneSound",
+        "command": "agentDingDingDong.pickDoneSound",
         "title": "%cmd.pickDone%",
         "category": "%displayName%"
       },
       {
-        "command": "agentDingDingDing.pickWaitingSound",
+        "command": "agentDingDingDong.pickWaitingSound",
         "title": "%cmd.pickWaiting%",
         "category": "%displayName%"
       },
       {
-        "command": "agentDingDingDing.previewDone",
+        "command": "agentDingDingDong.previewDone",
         "title": "%cmd.previewDone%",
         "category": "%displayName%"
       },
       {
-        "command": "agentDingDingDing.previewWaiting",
+        "command": "agentDingDingDong.previewWaiting",
         "title": "%cmd.previewWaiting%",
         "category": "%displayName%"
       },
       {
-        "command": "agentDingDingDing.resetSounds",
+        "command": "agentDingDingDong.resetSounds",
         "title": "%cmd.reset%",
         "category": "%displayName%"
       },
       {
-        "command": "agentDingDingDing.toggle",
+        "command": "agentDingDingDong.toggle",
         "title": "%cmd.toggle%",
         "category": "%displayName%"
       }
@@ -78,40 +78,40 @@
     "configuration": {
       "title": "%displayName%",
       "properties": {
-        "agentDingDingDing.enabled": {
+        "agentDingDingDong.enabled": {
           "type": "boolean",
           "default": true,
           "description": "%cfg.enabled%"
         },
-        "agentDingDingDing.volume": {
+        "agentDingDingDong.volume": {
           "type": "number",
           "default": 70,
           "minimum": 0,
           "maximum": 100,
           "description": "%cfg.volume%"
         },
-        "agentDingDingDing.doneSound": {
+        "agentDingDingDong.doneSound": {
           "type": "string",
           "default": "",
           "description": "%cfg.doneSound%"
         },
-        "agentDingDingDing.waitingSound": {
+        "agentDingDingDong.waitingSound": {
           "type": "string",
           "default": "",
           "description": "%cfg.waitingSound%"
         },
-        "agentDingDingDing.waitingAlert": {
+        "agentDingDingDong.waitingAlert": {
           "type": "boolean",
           "default": true,
           "description": "%cfg.waitingAlert%"
         },
-        "agentDingDingDing.waitingDelaySeconds": {
+        "agentDingDingDong.waitingDelaySeconds": {
           "type": "number",
           "default": 8,
           "minimum": 1,
           "description": "%cfg.waitingDelay%"
         },
-        "agentDingDingDing.waitingIgnoreTools": {
+        "agentDingDingDong.waitingIgnoreTools": {
           "type": "array",
           "items": {
             "type": "string"
@@ -130,7 +130,7 @@
           ],
           "description": "%cfg.ignoreTools%"
         },
-        "agentDingDingDing.waitingSkipModes": {
+        "agentDingDingDong.waitingSkipModes": {
           "type": "array",
           "items": {
             "type": "string"
@@ -142,7 +142,7 @@
           ],
           "description": "%cfg.skipModes%"
         },
-        "agentDingDingDing.scope": {
+        "agentDingDingDong.scope": {
           "type": "string",
           "enum": [
             "all",
@@ -155,12 +155,12 @@
           "default": "all",
           "description": "%cfg.scope%"
         },
-        "agentDingDingDing.onlyWhenUnfocused": {
+        "agentDingDingDong.onlyWhenUnfocused": {
           "type": "boolean",
           "default": false,
           "description": "%cfg.onlyUnfocused%"
         },
-        "agentDingDingDing.includeHeadless": {
+        "agentDingDingDong.includeHeadless": {
           "type": "boolean",
           "default": false,
           "description": "%cfg.headless%"

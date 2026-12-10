@@ -7,11 +7,11 @@ const crypto = require('crypto');
 const { Tracker } = require('./tracker');
 const { play } = require('./player');
 
-const NS = 'agentDingDingDing';
+const NS = 'agentDingDingDong';
 const AUDIO_EXT = ['wav', 'mp3', 'm4a', 'aac', 'wma', 'aiff', 'aif', 'ogg', 'flac'];
 const MAX_SOUND_BYTES = 5 * 1024 * 1024;
 // One marker dir shared by every VS Code window, so each event rings exactly once.
-const MARK_DIR = path.join(os.tmpdir(), 'agent-dingdingding');
+const MARK_DIR = path.join(os.tmpdir(), 'agent-dingdingdong');
 
 let tracker;
 let ctx;
@@ -33,7 +33,7 @@ function soundFor(kind) {
 
 async function ring(kind) {
   const ok = await play(soundFor(kind), cfg().get('volume', 70));
-  if (!ok) vscode.window.setStatusBarMessage(vscode.l10n.t('Agent DingDingDing: no audio player found'), 5000);
+  if (!ok) vscode.window.setStatusBarMessage(vscode.l10n.t('Agent DingDingDong: no audio player found'), 5000);
   return ok;
 }
 
@@ -114,20 +114,20 @@ async function pickSound(kind) {
   const dest = path.join(dir, `${kind}${path.extname(src).toLowerCase()}`);
   fs.copyFileSync(src, dest);
   await cfg().update(kind === 'done' ? 'doneSound' : 'waitingSound', dest, vscode.ConfigurationTarget.Global);
-  vscode.window.setStatusBarMessage(kind === 'done' ? vscode.l10n.t('Agent DingDingDing: "done" sound set') : vscode.l10n.t('Agent DingDingDing: "waiting for you" sound set'), 4000);
+  vscode.window.setStatusBarMessage(kind === 'done' ? vscode.l10n.t('Agent DingDingDong: "done" sound set') : vscode.l10n.t('Agent DingDingDong: "waiting for you" sound set'), 4000);
   ring(kind);
 }
 
 async function resetSounds() {
   await cfg().update('doneSound', undefined, vscode.ConfigurationTarget.Global);
   await cfg().update('waitingSound', undefined, vscode.ConfigurationTarget.Global);
-  vscode.window.setStatusBarMessage(vscode.l10n.t('Agent DingDingDing: default sounds restored'), 4000);
+  vscode.window.setStatusBarMessage(vscode.l10n.t('Agent DingDingDong: default sounds restored'), 4000);
 }
 
 async function toggle() {
   const next = !cfg().get('enabled', true);
   await cfg().update('enabled', next, vscode.ConfigurationTarget.Global);
-  vscode.window.setStatusBarMessage(next ? vscode.l10n.t('Agent DingDingDing: on') : vscode.l10n.t('Agent DingDingDing: muted'), 4000);
+  vscode.window.setStatusBarMessage(next ? vscode.l10n.t('Agent DingDingDong: on') : vscode.l10n.t('Agent DingDingDong: muted'), 4000);
 }
 
 function activate(context) {
