@@ -5,6 +5,9 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { Tracker } = require('./tracker');
+const { claude } = require('./agents/claude');
+const { codex } = require('./agents/codex');
+const { clineSources } = require('./agents/cline');
 const { play } = require('./player');
 
 const NS = 'agentDingDingDong';
@@ -18,11 +21,6 @@ let ctx;
 
 function cfg() {
   return vscode.workspace.getConfiguration(NS);
-}
-
-function claudeProjectsDir() {
-  const base = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), '.claude');
-  return path.join(base, 'projects');
 }
 
 function soundFor(kind) {
@@ -42,13 +40,17 @@ function encodeDir(p) {
   return p.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
 }
 
+const norm = (p) => p.toLowerCase().replace(/\\/g, '/').replace(/\/+$/, '');
+
 function inThisWindow(session) {
   const folders = vscode.workspace.workspaceFolders || [];
-  const dir = session.projectDir.toLowerCase();
-  const cwd = (session.cwd || '').toLowerCase().replace(/\\/g, '/');
+  const dir = (session.projectDir || '').toLowerCase();
+  const cwd = session.cwd ? norm(session.cwd) : '';
+  // Cline-family tasks live in this editor's own storage and carry no cwd: count them as local.
+  if (!dir && !cwd) return session.agent !== 'claude' && session.agent !== 'codex';
   return folders.some((f) => {
-    const fp = f.uri.fsPath;
-    return encodeDir(fp) === dir || (cwd && cwd.startsWith(fp.toLowerCase().replace(/\\/g, '/')));
+    const fp = norm(f.uri.fsPath);
+    return (dir && encodeDir(f.uri.fsPath) === dir) || (cwd && (cwd === fp || cwd.startsWith(fp + '/')));
   });
 }
 
@@ -77,10 +79,12 @@ function cleanupMarks() {
 function onEvent(ev, session) {
   const c = cfg();
   if (!c.get('enabled', true)) return;
-  if (!c.get('includeHeadless', false) && /^sdk/i.test(session.entrypoint || '')) return;
+  const agents = c.get('agents', {});
+  if (agents && agents[session.agent] === false) return;
+  if (!c.get('includeHeadless', false) && session.headless) return;
   if (c.get('scope', 'all') === 'thisWindow' && !inThisWindow(session)) return;
   if (c.get('onlyWhenUnfocused', false) && vscode.window.state.focused) return;
-  if (!claim(`${ev.kind}:${session.sessionId}:${ev.id}`)) return;
+  if (!claim(`${session.agent}:${ev.kind}:${session.sessionId}:${ev.id}`)) return;
   ring(ev.kind);
 }
 
@@ -134,7 +138,8 @@ function activate(context) {
   ctx = context;
   cleanupMarks();
   tracker = new Tracker({
-    root: claudeProjectsDir(),
+    // globalStorageUri is <editor>/User/globalStorage/<this extension>; its parent holds every extension's storage.
+    sources: [claude, codex, ...clineSources(path.dirname(context.globalStorageUri.fsPath))],
     onEvent,
     getConfig: trackerConfig,
   });

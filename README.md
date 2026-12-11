@@ -4,9 +4,9 @@
 
 **English** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-A VS Code extension that rings when Claude Code finishes a turn ("done") or seems to be waiting for you ("waiting": permission prompt, `AskUserQuestion`, plan approval).
+A VS Code extension that rings when an agent (Claude Code, OpenAI Codex, Cline or Roo Code) finishes a turn ("done") or seems to be waiting for you ("waiting": permission prompt, question, plan approval).
 
-Works with the native Claude Code panel in VS Code and with the CLI in a terminal, on Windows, macOS and Linux. Zero config, zero runtime dependencies. It does **not** modify `~/.claude/settings.json`. The UI is available in English, 简体中文 and 日本語 (follows your VS Code display language).
+Works with Claude Code (the VS Code panel and the CLI), OpenAI Codex (VS Code extension, desktop app and CLI), Cline and Roo Code, on Windows, macOS and Linux. Zero config, zero runtime dependencies. It never modifies any agent's config or hook files (for example `~/.claude/settings.json`); it only reads their local session files. The UI is available in English, 简体中文 and 日本語 (follows your VS Code display language).
 
 ## Why it exists
 
@@ -22,17 +22,25 @@ This extension doesn't use hooks. It watches the session transcripts instead.
 
 ## How it works
 
-- It tails Claude Code transcripts at `~/.claude/projects/<project>/<session>.jsonl` (respects `CLAUDE_CONFIG_DIR`).
-- An assistant message with `stop_reason: end_turn` means **done**. Stale lines (older than 30 s, e.g. history replay) are ignored.
-- A `tool_use` with no `tool_result` after N seconds means **waiting**. This is a heuristic (see Limitations). `AskUserQuestion` and `ExitPlanMode` ring immediately.
-- Skipped: subagent (sidechain) transcripts, and headless/SDK sessions (entrypoint `sdk-*`) unless `includeHeadless` is on.
-- In permission modes that never show approval prompts (`bypassPermissions`, `dontAsk`, `auto`), slow tools are not treated as waiting. Only questions and plan approval ring.
+| Agent | Files it reads | "done" | "waiting" |
+| --- | --- | --- | --- |
+| Claude Code | `~/.claude/projects/<project>/<session>.jsonl` (respects `CLAUDE_CONFIG_DIR`) | end of turn | tool call with no result after `waitingDelaySeconds`; questions / plan approval right away |
+| OpenAI Codex | `~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl` (respects `CODEX_HOME`) | `task_complete` | a command that asked for escalated permissions and has no result after `waitingDelaySeconds` (not when approvals go to Codex's auto-reviewer, or approval policy is `never`); `request_user_input` right away |
+| Cline (classic bundle) and Roo Code | `<VS Code globalStorage>/<extension id>/tasks/<task>/ui_messages.json` | `completion_result` | any approval / question prompt (about 1.5 s after it appears) |
+| Cline 4.x SDK bundle | `~/.cline/data/sessions/<id>/<id>.json` | session status running → idle | not available (Cline keeps pending approvals in memory) |
+
+- Stale events (older than 30 s, e.g. history replay) are ignored.
+- Skipped: subagent transcripts (Claude Code sidechains; Codex subagent and auto-review threads), and headless / SDK runs (Claude entrypoint `sdk-*`, `codex exec`) unless `includeHeadless` is on.
+- In Claude Code permission modes that never show approval prompts (`bypassPermissions`, `dontAsk`, `auto`), slow tools are not treated as waiting. Only questions and plan approval ring.
 - With several VS Code windows open, each event rings once: windows claim it through an atomic marker file in the OS temp dir.
 
 ## Limitations
 
-- The waiting alert is a timeout heuristic. In `default` / `acceptEdits` mode, a long-running command can ring falsely. Raise `waitingDelaySeconds` or add the tool to `waitingIgnoreTools`.
-- The transcript format is not a public API and may change in a Claude Code update.
+- The waiting alert is a timeout heuristic. In Claude Code's `default` / `acceptEdits` mode, a long-running command can ring falsely. Raise `waitingDelaySeconds` or add the tool to `waitingIgnoreTools`.
+- The session file formats are not public APIs and may change in any agent's update.
+- Cline 4.x's new SDK bundle cannot signal "waiting".
+- Kilo Code is not supported (its new version no longer writes these files).
+- GitHub Copilot Chat is not supported (no public signal). VS Code itself can notify via the built-in settings `chat.notifyWindowOnConfirmation` and `chat.notifyWindowOnResponseReceived`.
 - Windows: sound starts about 1-2 s late because PowerShell has to start.
 - Linux: needs `paplay` (wav/ogg/flac) or `ffplay` / `mpv` for mp3. `aplay` is tried last.
 - If no player is found, a short message appears in the status bar.
@@ -76,15 +84,16 @@ Playback is capped at 10 seconds.
 | --- | --- | --- |
 | `agentDingDingDong.enabled` | `true` | Play sounds. |
 | `agentDingDingDong.volume` | `70` | Volume, 0-100. |
+| `agentDingDingDong.agents` | `{ claude, codex, cline, roo: true }` | Which agents to listen to. Set one to `false` to silence it. |
 | `agentDingDingDong.doneSound` | `""` | Audio file for "done". Empty = built-in chime. |
 | `agentDingDingDong.waitingSound` | `""` | Audio file for "waiting". Empty = built-in ding-ding-ding. |
-| `agentDingDingDong.waitingAlert` | `true` | Also ring when Claude seems to be waiting mid-turn. |
-| `agentDingDingDong.waitingDelaySeconds` | `8` | A tool call with no result after this many seconds counts as waiting for approval (min 1). |
+| `agentDingDingDong.waitingAlert` | `true` | Also ring when an agent seems to be waiting mid-turn. |
+| `agentDingDingDong.waitingDelaySeconds` | `8` | A tool call with no result after this many seconds counts as waiting for approval (min 1). Applies to Claude Code and Codex. |
 | `agentDingDingDong.waitingIgnoreTools` | `Agent, Task, TaskOutput, Monitor, Read, Glob, Grep, TodoWrite, ToolSearch, Skill` | Tools that never trigger the waiting sound. |
 | `agentDingDingDong.waitingSkipModes` | `bypassPermissions, dontAsk, auto` | Permission modes in which slow tools are never treated as waiting. Questions still ring. |
 | `agentDingDingDong.scope` | `all` | `all`: every interactive session on this computer. `thisWindow`: only sessions started in a folder open in this window. |
 | `agentDingDingDong.onlyWhenUnfocused` | `false` | Stay quiet while this VS Code window has focus. |
-| `agentDingDingDong.includeHeadless` | `false` | Also ring for headless / SDK runs (`claude -p`, scripts, CI). |
+| `agentDingDingDong.includeHeadless` | `false` | Also ring for headless / SDK runs (`claude -p`, `codex exec`, scripts, CI). |
 
 ## Development
 
@@ -96,4 +105,4 @@ npm run package    # build the .vsix
 
 ## License
 
-MIT. Not affiliated with Anthropic. "Claude" is a trademark of Anthropic.
+MIT. Not affiliated with Anthropic, OpenAI or Cline. Claude, Codex and Cline are trademarks of their respective owners.

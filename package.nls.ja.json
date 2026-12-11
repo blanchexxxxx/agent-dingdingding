@@ -1,6 +1,6 @@
 {
   "displayName": "Agent ディンディンドン",
-  "description": "Claude Code の応答完了時や、あなたの操作待ちのときに通知音を鳴らします。VS Code 標準の Claude Code パネル対応、Windows / macOS / Linux 対応。設定不要・依存ゼロ・好きな音に変更可能。",
+  "description": "AI コーディングエージェントの応答完了時や、あなたの操作待ちのときに通知音を鳴らします。VS Code 上の Claude Code・OpenAI Codex・Cline・Roo Code に対応、Windows / macOS / Linux 対応。設定不要・依存ゼロ・好きな音に変更可能。",
   "cmd.pickDone": "「完了」の通知音を選ぶ…",
   "cmd.pickWaiting": "「操作待ち」の通知音を選ぶ…",
   "cmd.previewDone": "「完了」の通知音を試聴",
@@ -9,15 +9,16 @@
   "cmd.toggle": "ミュート / ミュート解除",
   "cfg.enabled": "通知音を鳴らす。",
   "cfg.volume": "音量（0〜100）。",
+  "cfg.agents": "通知するエージェントを選びます。オフにしたものは鳴りません。",
   "cfg.doneSound": "Claude が応答を終えたときに鳴らす音声ファイル。空欄＝内蔵のチャイム。「「完了」の通知音を選ぶ」コマンドで設定するのが簡単です。",
   "cfg.waitingSound": "Claude があなたを待っているとき（許可の確認・質問）に鳴らす音声ファイル。空欄＝内蔵の「ディンディンディン」。",
-  "cfg.waitingAlert": "応答の途中で Claude があなたを待っているときにも鳴らす。",
-  "cfg.waitingDelay": "ツール呼び出しがこの秒数を過ぎても結果がない場合、「承認待ち」とみなします。時間のかかるコマンドで誤って鳴る場合は大きくしてください。",
-  "cfg.ignoreTools": "許可を求めない（または正当に長時間実行される）ツール。これらは「操作待ち」の通知音を鳴らしません。",
+  "cfg.waitingAlert": "応答の途中でエージェントがあなたを待っているとき（承認や質問）にも鳴らす。",
+  "cfg.waitingDelay": "Claude Code / Codex：ツール呼び出しがこの秒数を過ぎても結果がない場合、「承認待ち」とみなします。時間のかかるコマンドで誤って鳴る場合は大きくしてください。（Cline 系エージェントは待機状態を直接記録するため、すぐに鳴ります。）",
+  "cfg.ignoreTools": "許可を求めない（または正当に長時間実行される）Claude Code のツール。これらは「操作待ち」の通知音を鳴らしません。",
   "cfg.skipModes": "Claude Code が承認ダイアログを出さない権限モード。このモードでは時間のかかるツールを承認待ちと誤判定しません。質問（AskUserQuestion／プラン承認）は引き続き鳴ります。",
   "cfg.scope": "どのセッションで鳴らすか。",
   "cfg.scope.all": "このコンピューター上のすべての対話型 Claude Code セッションで鳴らします（VS Code ウィンドウを複数開いていても、1 つのイベントにつき 1 回だけ）。",
   "cfg.scope.thisWindow": "このウィンドウで開いているフォルダーで開始したセッションのみ鳴らします。",
   "cfg.onlyUnfocused": "この VS Code ウィンドウがフォーカスされている間は鳴らさない。",
-  "cfg.headless": "ヘッドレス／SDK 実行（claude -p、スクリプト、CI）でも鳴らす。バックグラウンド処理でうるさくならないよう、既定ではオフ。"
+  "cfg.headless": "ヘッドレス / SDK 実行（claude -p、codex exec、スクリプト、CI）でも鳴らす。バックグラウンド処理でうるさくならないよう、既定ではオフです。"
 }

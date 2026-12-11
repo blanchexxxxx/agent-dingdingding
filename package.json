@@ -2,7 +2,7 @@
   "name": "agent-dingdingdong",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "publisher": "blanchexxxxxx",
   "license": "MIT",
   "icon": "media/icon.png",
@@ -33,7 +33,10 @@
     "ai",
     "通知",
     "提示音",
-    "通知音"
+    "通知音",
+    "codex",
+    "cline",
+    "roo code"
   ],
   "main": "./src/extension.js",
   "extensionKind": [
@@ -89,6 +92,39 @@
           "minimum": 0,
           "maximum": 100,
           "description": "%cfg.volume%"
+        },
+        "agentDingDingDong.agents": {
+          "type": "object",
+          "description": "%cfg.agents%",
+          "properties": {
+            "claude": {
+              "type": "boolean",
+              "default": true,
+              "description": "Claude Code"
+            },
+            "codex": {
+              "type": "boolean",
+              "default": true,
+              "description": "OpenAI Codex"
+            },
+            "cline": {
+              "type": "boolean",
+              "default": true,
+              "description": "Cline"
+            },
+            "roo": {
+              "type": "boolean",
+              "default": true,
+              "description": "Roo Code"
+            }
+          },
+          "additionalProperties": false,
+          "default": {
+            "claude": true,
+            "codex": true,
+            "cline": true,
+            "roo": true
+          }
         },
         "agentDingDingDong.doneSound": {
           "type": "string",
