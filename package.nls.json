@@ -1,6 +1,6 @@
 {
   "displayName": "Agent DingDingDong",
-  "description": "Plays a sound when Claude Code finishes or is waiting for you — works with the VS Code native Claude Code panel on Windows, macOS and Linux. Zero config, zero dependencies, custom sounds.",
+  "description": "Plays a sound when your AI coding agent finishes or is waiting for you. Works with Claude Code, OpenAI Codex, Cline and Roo Code inside VS Code, on Windows, macOS and Linux. Zero config, zero dependencies, custom sounds.",
   "cmd.pickDone": "Choose \"done\" sound…",
   "cmd.pickWaiting": "Choose \"waiting for you\" sound…",
   "cmd.previewDone": "Preview \"done\" sound",
@@ -9,15 +9,16 @@
   "cmd.toggle": "Mute / unmute",
   "cfg.enabled": "Play sounds.",
   "cfg.volume": "Volume, 0–100.",
+  "cfg.agents": "Which agents to listen to. Turn one off to silence it.",
   "cfg.doneSound": "Audio file played when Claude finishes a turn. Empty = built-in chime. Easiest to set with the \"Choose done sound\" command.",
   "cfg.waitingSound": "Audio file played when Claude seems to be waiting for you (permission prompt, question). Empty = built-in ding-ding-ding.",
-  "cfg.waitingAlert": "Also ring when Claude seems to be waiting for you mid-turn.",
-  "cfg.waitingDelay": "A tool call with no result after this many seconds is treated as \"waiting for your approval\". Raise it if long-running commands ring falsely.",
-  "cfg.ignoreTools": "Tools that never ask for permission (or legitimately run long); they never trigger the waiting sound.",
+  "cfg.waitingAlert": "Also ring when an agent is waiting for you mid-turn (approval or a question).",
+  "cfg.waitingDelay": "Claude Code / Codex: a tool call with no result after this many seconds is treated as \"waiting for your approval\". Raise it if long-running commands ring falsely. (Cline-family agents report their prompts directly and ring right away.)",
+  "cfg.ignoreTools": "Claude Code tools that never ask for permission (or legitimately run long); they never trigger the waiting sound.",
   "cfg.skipModes": "Permission modes in which Claude Code does not show approval prompts, so slow tools are never mistaken for waiting. Questions (AskUserQuestion / plan approval) still ring.",
   "cfg.scope": "Which sessions to ring for.",
   "cfg.scope.all": "Ring for every interactive Claude Code session on this computer (each event rings once even with several VS Code windows open).",
   "cfg.scope.thisWindow": "Only ring for sessions started in a folder open in this window.",
   "cfg.onlyUnfocused": "Stay quiet while this VS Code window has focus.",
-  "cfg.headless": "Also ring for headless / SDK runs (claude -p, scripts, CI). Off by default so background jobs don't spam you."
+  "cfg.headless": "Also ring for headless / SDK runs (claude -p, codex exec, scripts, CI). Off by default so background jobs don't spam you."
 }

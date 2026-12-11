@@ -1,151 +1,130 @@
 'use strict';
-// Watches Claude Code transcript files (~/.claude/projects/<project>/<session>.jsonl)
-// and turns new lines into "done" / "waiting" events. No dependency on the vscode API,
-// so it can be unit tested with plain node.
+// Watches agent transcript files and turns their new content into "done" / "waiting" events.
+// Each agent is a "source" (see ./agents): where its files live, which files count, and a
+// per-file session state machine. No dependency on the vscode API, so it unit-tests with node.
 const fs = require('fs');
 const path = require('path');
 
-const INSTANT_WAIT_TOOLS = new Set(['AskUserQuestion', 'ExitPlanMode']);
-const DEFAULT_SKIP_MODES = new Set(['bypassPermissions', 'dontAsk', 'auto']);
-const DONE_FRESH_MS = 30000; // ignore "done" lines older than this (history replay)
-const MAX_INITIAL_READ = 8 * 1024 * 1024;
+const MAX_INITIAL_READ = 8 * 1024 * 1024; // jsonl: only the tail of a huge transcript is read at first sight
+const MAX_JSON_BYTES = 32 * 1024 * 1024; // json: whole-file snapshots bigger than this are skipped
+const RECENT_MS = 30 * 60 * 1000;
 
-function lineTime(obj, fallback) {
-  const t = obj && obj.timestamp ? Date.parse(obj.timestamp) : NaN;
-  return Number.isFinite(t) ? t : fallback;
-}
-
-/** Per-transcript state machine. */
-class Session {
-  constructor(projectDir, startedAt) {
-    this.projectDir = projectDir;
-    this.startedAt = startedAt; // only lines at/after this can create waiting alerts
-    this.sessionId = null;
-    this.entrypoint = null;
-    this.cwd = null;
-    this.mode = null;
-    this.pending = new Map(); // tool_use id -> { name, at }
-    this.lastDoneId = null;
-    this.waitingFired = false;
-  }
-
-  /** @returns {null | {kind: 'done', id: string}} */
-  ingest(obj, now) {
-    if (!obj || typeof obj !== 'object' || obj.isSidechain) return null;
-    if (obj.sessionId) this.sessionId = obj.sessionId;
-    if (obj.entrypoint && !this.entrypoint) this.entrypoint = obj.entrypoint;
-    if (obj.cwd && !this.cwd) this.cwd = obj.cwd;
-    if (obj.permissionMode) this.mode = obj.permissionMode;
-    const msg = obj.message;
-    if (!msg || typeof msg !== 'object') return null;
-    const at = lineTime(obj, now);
-
-    if (obj.type === 'assistant') {
-      this.waitingFired = false;
-      for (const block of Array.isArray(msg.content) ? msg.content : []) {
-        if (block && block.type === 'tool_use' && block.id && at >= this.startedAt) {
-          this.pending.set(block.id, { name: block.name || '', at });
-        }
-      }
-      if (msg.stop_reason === 'end_turn' && msg.id && msg.id !== this.lastDoneId) {
-        this.lastDoneId = msg.id; // the same message can be written as several lines
-        this.pending.clear();
-        if (now - at <= DONE_FRESH_MS) return { kind: 'done', id: msg.id };
-      }
-      return null;
+const fsx = {
+  subdirs(dir) {
+    try {
+      return fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(dir, d.name));
+    } catch {
+      return [];
     }
-
-    if (obj.type === 'user') {
-      this.waitingFired = false;
-      const content = msg.content;
-      if (typeof content === 'string') {
-        this.pending.clear(); // a new prompt / interrupt resets everything
-        return null;
-      }
-      for (const block of Array.isArray(content) ? content : []) {
-        if (block && block.type === 'tool_result') this.pending.delete(block.tool_use_id);
-        else if (block && block.type === 'text' && !obj.isMeta && !obj.toolUseResult) this.pending.clear();
-      }
-    }
-    return null;
-  }
-
-  /** @returns {null | {kind: 'waiting', id: string, tool: string}} */
-  checkWaiting(now, { delayMs, ignoreTools, skipModes = DEFAULT_SKIP_MODES }) {
-    if (this.waitingFired || this.pending.size === 0) return null;
-    const instantOnly = this.mode && skipModes.has(this.mode); // these modes never show permission prompts
-    for (const [id, { name, at }] of this.pending) {
-      const instant = INSTANT_WAIT_TOOLS.has(name);
-      if (!instant && (instantOnly || ignoreTools.has(name))) continue;
-      if (instant || now - at >= delayMs) {
-        this.waitingFired = true;
-        return { kind: 'waiting', id, tool: name };
-      }
-    }
-    return null;
-  }
-}
+  },
+};
 
 class Tracker {
   /**
    * @param {object} o
-   * @param {string} o.root  the ".../.claude/projects" directory
-   * @param {(event: object, session: Session) => void} o.onEvent
-   * @param {() => {delayMs: number, ignoreTools: Set<string>, waiting: boolean}} o.getConfig
+   * @param {Array<object>} o.sources  agent sources; each `root` is resolved once at construction
+   * @param {(event: object, session: object) => void} o.onEvent
+   * @param {() => {delayMs: number, ignoreTools: Set<string>, skipModes?: Set<string>, waiting: boolean}} o.getConfig
    * @param {() => number} [o.now]
    */
-  constructor({ root, onEvent, getConfig, now = Date.now }) {
-    this.root = root;
+  constructor({ sources, onEvent, getConfig, now = Date.now }) {
+    this.sources = sources.map((s) => ({ ...s, rootDir: typeof s.root === 'function' ? s.root() : s.root, watcher: null }));
     this.onEvent = onEvent;
     this.getConfig = getConfig;
     this.now = now;
     this.startedAt = now();
-    this.files = new Map(); // abs path -> { offset, partial, session, mtimeMs }
+    this.files = new Map(); // abs path -> file state
     this.timers = [];
-    this.watcher = null;
     this.lastScan = this.startedAt;
   }
 
   start() {
-    try {
-      this.watcher = fs.watch(this.root, { recursive: true }, (_e, name) => {
-        if (name) this.touch(path.join(this.root, name.toString()));
-      });
-      this.watcher.on('error', () => {});
-    } catch {
-      // root may not exist yet; the periodic scan picks files up once it does
-    }
+    for (const s of this.sources) this.watch(s);
     this.timers.push(setInterval(() => this.tick(), 500));
     this.timers.push(setInterval(() => this.scan(), 5000));
+  }
+
+  /** Recursive watch on the source root; retried by scan() while the root does not exist yet. */
+  watch(s) {
+    if (s.watcher) return;
+    try {
+      s.watcher = fs.watch(s.rootDir, { recursive: true }, (_e, name) => {
+        if (name) this.touch(path.join(s.rootDir, name.toString()), s);
+      });
+      s.watcher.on('error', () => {
+        try { s.watcher.close(); } catch {}
+        s.watcher = null;
+      });
+    } catch {
+      s.watcher = null;
+    }
   }
 
   dispose() {
     for (const t of this.timers) clearInterval(t);
     this.timers = [];
-    if (this.watcher) this.watcher.close();
+    for (const s of this.sources) {
+      if (s.watcher) try { s.watcher.close(); } catch {}
+      s.watcher = null;
+    }
   }
 
-  /** Only top-level transcripts: <root>/<project>/<session>.jsonl (subagents live deeper). */
-  isTranscript(file) {
-    if (!file.endsWith('.jsonl')) return false;
-    const rel = path.relative(this.root, file);
-    return !rel.startsWith('..') && rel.split(/[\\/]/).length === 2;
+  /** Path segments of `file` below the source root, or null when it is not one of its transcripts. */
+  partsFor(file, s) {
+    const rel = path.relative(s.rootDir, file);
+    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return null;
+    const parts = rel.split(/[\\/]/);
+    return s.match(parts) ? parts : null;
   }
 
-  touch(file) {
-    if (!this.isTranscript(file)) return;
-    let st;
-    try { st = fs.statSync(file); } catch { return; }
+  sourceFor(file) {
+    for (const s of this.sources) {
+      const parts = this.partsFor(file, s);
+      if (parts) return { s, parts };
+    }
+    return null;
+  }
+
+  touch(file, source) {
     let f = this.files.get(file);
     if (!f) {
-      const projectDir = path.basename(path.dirname(file));
-      f = { offset: Math.max(0, st.size - MAX_INITIAL_READ), partial: '', session: new Session(projectDir, this.startedAt), mtimeMs: 0, skipFirst: st.size > MAX_INITIAL_READ };
+      let hit;
+      if (source) {
+        const parts = this.partsFor(file, source);
+        hit = parts && { s: source, parts };
+      } else {
+        hit = this.sourceFor(file);
+      }
+      if (!hit) return;
+      let st;
+      try { st = fs.statSync(file); } catch { return; }
+      if (!st.isFile()) return;
+      const jsonl = hit.s.format === 'jsonl';
+      f = {
+        source: hit.s,
+        session: hit.s.create(hit.parts, this.startedAt),
+        offset: jsonl ? Math.max(0, st.size - MAX_INITIAL_READ) : 0,
+        skipFirst: jsonl && st.size > MAX_INITIAL_READ,
+        partial: '',
+        mtimeMs: -1,
+        size: -1,
+      };
       this.files.set(file, f);
     }
-    f.mtimeMs = st.mtimeMs;
-    if (st.size < f.offset) { f.offset = 0; f.partial = ''; } // truncated / rewritten
-    if (st.size === f.offset) return;
-    this.readNew(file, f, st.size);
+    let st;
+    try { st = fs.statSync(file); } catch { return; }
+    if (f.source.format === 'jsonl') {
+      f.mtimeMs = st.mtimeMs;
+      if (st.size < f.offset) { f.offset = 0; f.partial = ''; } // truncated / rewritten
+      if (st.size !== f.offset) this.readNew(file, f, st.size);
+      return;
+    }
+    if (st.mtimeMs === f.mtimeMs && st.size === f.size) return;
+    if (this.readSnapshot(file, f, st.size)) { f.mtimeMs = st.mtimeMs; f.size = st.size; }
+  }
+
+  emit(ev, f) {
+    if (ev) this.onEvent(ev, f.session);
   }
 
   readNew(file, f, size) {
@@ -164,8 +143,7 @@ class Tracker {
         if (!line.trim()) continue;
         let obj;
         try { obj = JSON.parse(line); } catch { continue; }
-        const ev = f.session.ingest(obj, now);
-        if (ev) this.onEvent(ev, f.session);
+        this.emit(f.session.ingest(obj, now), f);
       }
     } catch {
       // file vanished or is locked; try again on the next change
@@ -174,14 +152,26 @@ class Tracker {
     }
   }
 
+  /** Whole-file JSON (rewritten on every change). Returns false when it should be retried. */
+  readSnapshot(file, f, size) {
+    if (size > MAX_JSON_BYTES) return true;
+    let data;
+    try {
+      data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch {
+      return false; // caught mid-write; the next tick retries
+    }
+    for (const ev of f.session.ingestSnapshot(data, this.now()) || []) this.emit(ev, f);
+    return true;
+  }
+
   tick() {
     const now = this.now();
     const cfg = this.getConfig();
     for (const [file, f] of this.files) {
-      if (now - f.mtimeMs < 30 * 60 * 1000) this.touch(file); // cheap poll in case fs.watch missed something
+      if (f.mtimeMs < 0 || now - f.mtimeMs < RECENT_MS) this.touch(file); // cheap poll in case fs.watch missed something
       if (!cfg.waiting) continue;
-      const ev = f.session.checkWaiting(now, cfg);
-      if (ev) this.onEvent(ev, f.session);
+      this.emit(f.session.checkWaiting(now, cfg), f);
     }
   }
 
@@ -189,21 +179,25 @@ class Tracker {
   scan() {
     const since = this.lastScan - 2000;
     this.lastScan = this.now();
-    let dirs;
-    try { dirs = fs.readdirSync(this.root, { withFileTypes: true }); } catch { return; }
-    for (const d of dirs) {
-      if (!d.isDirectory()) continue;
-      const dir = path.join(this.root, d.name);
-      let names;
-      try { names = fs.readdirSync(dir); } catch { continue; }
-      for (const name of names) {
-        if (!name.endsWith('.jsonl')) continue;
-        const file = path.join(dir, name);
-        if (this.files.has(file)) continue;
-        try { if (fs.statSync(file).mtimeMs >= since) this.touch(file); } catch {}
+    for (const s of this.sources) {
+      if (!s.watcher) this.watch(s);
+      for (const dir of s.scanDirs(s.rootDir, fsx)) this.scanDir(s, dir, since, s.scanDepth || 1);
+    }
+  }
+
+  scanDir(s, dir, since, depth) {
+    let entries;
+    try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    for (const e of entries) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) {
+        if (depth > 1) this.scanDir(s, p, since, depth - 1);
+        continue;
       }
+      if (this.files.has(p) || !this.partsFor(p, s)) continue;
+      try { if (fs.statSync(p).mtimeMs >= since) this.touch(p, s); } catch {}
     }
   }
 }
 
-module.exports = { Session, Tracker };
+module.exports = { Tracker, fsx };
